@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finances Abed</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F5F5F0;color:#2C2C2A;padding:16px;max-width:1000px;margin:0 auto;font-size:14px;line-height:1.5}
+h1{font-size:22px;font-weight:500;margin-bottom:4px}
+.sub{font-size:13px;color:#888780;margin-bottom:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:700px){.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+.metric{background:#fff;border-radius:10px;border:0.5px solid rgba(0,0,0,0.1);padding:14px}
+.metric .lbl{font-size:11px;color:#888780;text-transform:uppercase;letter-spacing:.05em}
+.metric .val{font-size:20px;font-weight:500;margin-top:4px}
+.metric .hint{font-size:11px;color:#888780;margin-top:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:8px 14px;background:transparent;color:#888780;border:0.5px solid rgba(0,0,0,0.2);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.tab.active{background:#2C2C2A;color:#fff;border-color:transparent}
+.tab.sync-tab{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.tab.sync-tab.active{background:#0C447C;color:#fff;border-color:transparent}
+.card{background:#fff;border-radius:12px;border:0.5px solid rgba(0,0,0,0.1);padding:16px 20px;margin-bottom:12px}
+.card-title{font-size:15px;font-weight:500;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);font-size:13px}
+.row:last-child{border-bottom:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.ok{background:#E1F5EE;color:#085041}
+.warn{background:#FAEEDA;color:#854F0B}
+.danger{background:#FCEBEB;color:#791F1F}
+.info{background:#E6F1FB;color:#0C447C}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.6;margin-bottom:8px}
+.progress-bg{height:8px;background:#EAEAE3;border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;border-radius:4px;transition:width .3s}
+input[type=number],input[type=text],input[type=date],input[type=month],select,textarea{padding:6px 10px;border:0.5px solid rgba(0,0,0,0.2);border-radius:6px;font-size:13px;font-family:inherit;background:#fff;color:#2C2C2A}
+.inline-edit{padding:4px 8px;font-size:12px;border:0.5px solid rgba(0,0,0,0.15);border-radius:5px;width:100%;background:transparent;font-family:inherit}
+.inline-edit:focus{background:#fff;border-color:#1D9E75;outline:none}
+.btn{background:#2C2C2A;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn:hover{opacity:0.88}
+.btn-small{padding:4px 10px;font-size:12px}
+.btn-ghost{background:transparent;border:0.5px solid rgba(0,0,0,0.2);color:#2C2C2A}
+.btn-danger{background:#E24B4A;color:#fff}
+.btn-success{background:#1D9E75;color:#fff}
+.btn-warn{background:#BA7517;color:#fff}
+.table-head{display:grid;gap:8px;padding:0 6px 8px;border-bottom:0.5px solid rgba(0,0,0,0.1);font-size:11px;color:#888780;text-transform:uppercase;letter-spacing:.05em}
+.table-row{display:grid;gap:8px;padding:9px 6px;border-bottom:0.5px solid rgba(0,0,0,0.05);font-size:13px;align-items:center}
+.table-row:hover{background:#FAFAF7}
+.add-form{background:#F0F7FF;border-radius:8px;padding:14px;margin:12px 0}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr 1fr}}
+.form-field label{font-size:11px;color:#888780;display:block;margin-bottom:3px}
+.form-field input,.form-field select{width:100%}
+.delete-icon{cursor:pointer;color:#E24B4A;font-size:16px;padding:4px 8px;border-radius:4px;text-align:center;user-select:none}
+.delete-icon:hover{background:#FCEBEB}
+.obj-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.obj-actions input{width:100px}
+details{margin-top:12px}
+summary{cursor:pointer;color:#888780;font-size:12px;padding:4px 0;user-select:none}
+summary:hover{color:#2C2C2A}
+.checkbox-item{display:flex;align-items:center;padding:10px 14px;border:0.5px solid rgba(0,0,0,0.12);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff}
+.checkbox-item:hover{border-color:#1D9E75}
+.checkbox-item.checked{background:#F3FBF7;border-color:#1D9E75}
+.checkbox-item input{margin-right:10px;accent-color:#1D9E75;width:16px;height:16px;cursor:pointer}
+.gap-explain{background:#F5F5F0;padding:10px 12px;border-radius:6px;font-size:12px;color:#5F5E5A;margin-bottom:12px;line-height:1.7}
+.empty-state{text-align:center;padding:30px 20px;color:#888780}
+.empty-state h3{color:#2C2C2A;font-size:16px;margin-bottom:8px}
+.empty-state p{font-size:13px;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<h1>Tableau de bord financier</h1>
+<div class="sub">Abed · <span id="coursInfo"></span></div>
+
+<div class="grid4" id="metrics"></div>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('apercu',this)">Aperçu</button>
+  <button class="tab" onclick="show('patrimoine',this)">Patrimoine</button>
+  <button class="tab" onclick="show('or',this)">Calculateur or</button>
+  <button class="tab" onclick="show('depenses',this)">Dépenses</button>
+  <button class="tab" onclick="show('objectifs',this)">Objectifs</button>
+  <button class="tab" onclick="show('scenarios',this)">Scénarios</button>
+  <button class="tab" onclick="show('dettes',this)">Dettes</button>
+  <button class="tab" onclick="show('detail',this)">Détail finance perso</button>
+  <button class="tab sync-tab" onclick="show('sync',this)">🔄 Sync</button>
+</div>
+
+<div id="tab-apercu"></div>
+<div id="tab-patrimoine" style="display:none"></div>
+<div id="tab-or" style="display:none"></div>
+<div id="tab-depenses" style="display:none"></div>
+<div id="tab-objectifs" style="display:none"></div>
+<div id="tab-scenarios" style="display:none"></div>
+<div id="tab-dettes" style="display:none"></div>
+<div id="tab-detail" style="display:none"></div>
+<div id="tab-sync" style="display:none"></div>
+
+<script>
+const fmt=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+
+const DEFAULT_SNAPSHOTS=[
+{id:1,date:"2026-04-01",liquide:0,livretA:0,or:0,dettes:0,credit:0,net:0}
+];
+
+const DEFAULT_OBJECTIFS=[];
+
+const DEFAULT_DETTES=[];
+
+const DEFAULT_OR={
+exemple1:{nom:"Pièce exemple (à modifier ou supprimer)",grammes:0,type:"22c",prixAchat:0,dateAchat:"2025-01-01"}
+};
+
+const DEFAULT_COURS_OR={"24c":131.27,"22c":120.33,"21c":114.86,"18c":98.45,date:"2026-04-18"};
+
+const DEFAULT_DEPENSES={};
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(d))}catch(e){return JSON.parse(JSON.stringify(d))}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+let snapshots=load('abed-snaps',DEFAULT_SNAPSHOTS);
+let objectifs=load('abed-obj',DEFAULT_OBJECTIFS);
+let dettes=load('abed-dettes',DEFAULT_DETTES);
+let pieces=load('abed-or',DEFAULT_OR);
+let coursOr=load('abed-cours',DEFAULT_COURS_OR);
+let scenarioActif=load('abed-scenario',[]);
+let showHistory=load('abed-showhist',false);
+let depenses=load('abed-depenses',DEFAULT_DEPENSES);
+let selectedMonth=load('abed-selmonth',new Date().toISOString().substring(0,7));
+let epargneMensuelle=load('abed-epargne',0);
+
+function saveAll(){
+  save('abed-snaps',snapshots);
+  save('abed-obj',objectifs);
+  save('abed-dettes',dettes);
+  save('abed-or',pieces);
+  save('abed-cours',coursOr);
+  save('abed-scenario',scenarioActif);
+  save('abed-showhist',showHistory);
+  save('abed-depenses',depenses);
+  save('abed-selmonth',selectedMonth);
+  save('abed-epargne',epargneMensuelle);
+}
+
+function calcOrTotal(){return Object.values(pieces).reduce((s,p)=>s+(p.grammes*(coursOr[p.type]||0)),0)}
+function calcFinanceSecurise(){return objectifs.reduce((s,o)=>s+(o.finance||0),0)}
+
+function calculs(){
+  const s=snapshots[snapshots.length-1];
+  const dActifs=dettes.filter(d=>d.statut==='actif').reduce((sum,d)=>sum+d.montant,0);
+  const dAnciens=dettes.filter(d=>d.statut==='ancien').reduce((sum,d)=>sum+d.montant,0);
+  const orTotal=calcOrTotal();
+  const netComptable=s.liquide+s.livretA+orTotal+dActifs+dAnciens-s.credit;
+  const cashMobilisable=s.liquide+s.livretA+dActifs-s.credit;
+  const financeSecurise=calcFinanceSecurise();
+  const cashLibre=cashMobilisable-financeSecurise;
+  return{s,dActifs,dAnciens,orTotal,netComptable,cashMobilisable,cashLibre,financeSecurise,epargneReelle:epargneMensuelle};
+}
+
+function monthsUntil(deadlineStr){
+  if(!deadlineStr||!deadlineStr.includes('-'))return 6;
+  const [y,m]=deadlineStr.split('-').map(Number);
+  const today=new Date();
+  const target=new Date(y,m-1,1);
+  const diff=(target.getFullYear()-today.getFullYear())*12+(target.getMonth()-today.getMonth());
+  return Math.max(1,diff);
+}
+
+function formatDeadline(d){
+  if(!d||!d.includes('-'))return d||'-';
+  const [y,m]=d.split('-');
+  const mois=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
+  return mois[parseInt(m)-1]+' '+y;
+}
+
+function show(id,btn){
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.style.display='none');
+  document.getElementById('tab-'+id).style.display='block';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTab(id);
+}
+
+let charts={};
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+
+function renderMetrics(){
+  const c=calculs();
+  const totalBanque=c.s.liquide+c.s.livretA;
+  document.getElementById('metrics').innerHTML='<div class="metric"><div class="lbl">Patrimoine net</div><div class="val">'+fmt(c.netComptable)+'</div><div class="hint">Tous actifs inclus</div></div>'
+    +'<div class="metric"><div class="lbl">Épargne mensuelle</div><div class="val" style="color:#0F6E56">'+fmt(c.epargneReelle)+'</div><div class="hint">À ajuster dans Aperçu</div></div>'
+    +'<div class="metric"><div class="lbl">Or total</div><div class="val" style="color:#854F0B">'+fmt(c.orTotal)+'</div><div class="hint">Cours '+coursOr.date+'</div></div>'
+    +'<div class="metric"><div class="lbl">Cash en banque</div><div class="val">'+fmt(totalBanque)+'</div><div class="hint">Libre : <strong style="color:'+(c.cashLibre>=0?'#0F6E56':'#A32D2D')+'">'+fmt(c.cashLibre)+'</strong> · Réservé : '+fmt(c.financeSecurise)+'</div></div>';
+  document.getElementById('coursInfo').textContent='Cours or '+coursOr.date;
+}
+
+function renderTab(id){
+  const fns={apercu:renderApercu,patrimoine:renderPatrimoine,or:renderOr,depenses:renderDepenses,objectifs:renderObjectifs,scenarios:renderScenarios,dettes:renderDettes,detail:renderDetail,sync:renderSync};
+  if(fns[id])fns[id]();
+}
+
+function renderApercu(){
+  const c=calculs();
+  const itemsActifs=objectifs.filter(o=>scenarioActif.includes(o.id));
+  const totalParMois=itemsActifs.reduce((s,o)=>s+Math.max(0,o.cible-o.finance)/Math.max(1,monthsUntil(o.deadline)),0);
+  
+  let alertTexte='';
+  if(snapshots.length===1 && snapshots[0].liquide===0){
+    alertTexte='<div class="alert info"><strong>Bienvenue Abed !</strong><br/>Commence par aller dans <strong>Détail finance perso</strong> pour ajouter ton premier relevé (cash, livret, crédit). Puis crée tes objectifs dans <strong>Objectifs</strong>.</div>';
+  }else if(itemsActifs.length===0){
+    alertTexte='<div class="alert info"><strong>Aucun objectif sélectionné</strong><br/>Va dans <strong>Scénarios</strong> pour cocher les objectifs à poursuivre, ou crée-en de nouveaux dans <strong>Objectifs</strong>.</div>';
+  }else{
+    const nomScenario=itemsActifs.map(o=>o.nom).join(', ');
+    const ok=c.epargneReelle>=totalParMois;
+    alertTexte='<div class="alert '+(ok?'ok':'warn')+'"><strong>Objectifs actifs : '+nomScenario+'</strong><br/>Total/mois requis : '+fmt(totalParMois)+' · '+(ok?'Trajectoire OK.':'Épargne insuffisante, ajuster les dépenses.')+'</div>';
+  }
+  
+  document.getElementById('tab-apercu').innerHTML=alertTexte
+    +'<div class="grid2">'
+    +'<div class="card">'
+    +'<div class="card-title">Situation actuelle</div>'
+    +'<div class="row"><span style="color:#888780">Cash comptes courants</span><strong>'+fmt(c.s.liquide)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Livret A</span><strong>'+fmt(c.s.livretA)+'</strong></div>'
+    +'<div class="row" style="background:#F0F7FF;padding:9px 10px;border-radius:6px;margin:4px 0"><span style="color:#0C447C;font-weight:500">Cash libre (non réservé)</span><strong style="color:'+(c.cashLibre>=0?'#0F6E56':'#A32D2D')+'">'+fmt(c.cashLibre)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Réservé aux objectifs</span><strong style="color:#185FA5">'+fmt(c.financeSecurise)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Or total</span><strong style="color:#854F0B">'+fmt(c.orTotal)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Dettes récupérables</span><strong style="color:#0F6E56">'+fmt(c.dActifs)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Dettes incertaines</span><strong style="color:#A32D2D">'+fmt(c.dAnciens)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Crédits en cours</span><strong>-'+fmt(c.s.credit)+'</strong></div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="card-title">Mon épargne mensuelle</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:10px">Combien tu mets de côté chaque mois en moyenne ?</p>'
+    +'<div style="display:flex;gap:8px;align-items:center">'
+    +'<input type="number" id="epInput" value="'+epargneMensuelle+'" style="flex:1">'
+    +'<button class="btn" onclick="updateEpargne()">Enregistrer</button>'
+    +'</div>'
+    +'<p style="font-size:11px;color:#888780;margin-top:10px">Cette valeur sert à calculer si tes objectifs sont atteignables.</p>'
+    +'<div style="margin-top:14px;padding-top:12px;border-top:0.5px solid rgba(0,0,0,0.1)">'
+    +'<h3 style="font-size:14px;font-weight:500;margin-bottom:8px">💡 Comment ça marche</h3>'
+    +'<p style="font-size:12px;color:#5F5E5A;line-height:1.7">'
+    +'1. Ajoute tes relevés dans <strong>Détail finance perso</strong><br/>'
+    +'2. Crée tes objectifs dans <strong>Objectifs</strong><br/>'
+    +'3. Coche-les dans <strong>Scénarios</strong><br/>'
+    +'4. Regarde combien mettre de côté par mois dans <strong>Dépenses</strong>'
+    +'</p>'
+    +'</div>'
+    +'</div>'
+    +'</div>';
+}
+
+function updateEpargne(){
+  epargneMensuelle=parseFloat(document.getElementById('epInput').value)||0;
+  saveAll();renderMetrics();renderApercu();
+}
+
+function renderPatrimoine(){
+  const c=calculs();
+  if(snapshots.length<=1 && snapshots[0].liquide===0){
+    document.getElementById('tab-patrimoine').innerHTML='<div class="card"><div class="empty-state"><h3>Aucun relevé pour l\'instant</h3><p>Va dans <strong>Détail finance perso</strong> pour ajouter ton premier relevé mensuel. Au fil du temps, tu verras ta courbe de patrimoine évoluer ici.</p></div></div>';
+    return;
+  }
+  
+  const depart=snapshots[0].net;
+  const actuel=snapshots[snapshots.length-1].net;
+  const growthPct=depart!==0?Math.round((actuel-depart)/Math.abs(depart)*100):0;
+  
+  const totalObjectifs=objectifs.reduce((s,o)=>s+o.cible,0);
+  const financeObjectifs=objectifs.reduce((s,o)=>s+o.finance,0);
+  const pctObjectifs=totalObjectifs>0?Math.round(financeObjectifs/totalObjectifs*100):0;
+  
+  const requisMensuel=objectifs.filter(o=>scenarioActif.includes(o.id)).reduce((s,o)=>s+Math.max(0,o.cible-o.finance)/Math.max(1,monthsUntil(o.deadline)),0);
+  
+  document.getElementById('tab-patrimoine').innerHTML='<div class="card">'
+    +'<div class="card-title">Évolution du patrimoine net</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:12px">'+snapshots.length+' relevé(s)</p>'
+    +'<div style="position:relative;height:320px"><canvas id="cPatrimoine"></canvas></div>'
+    +'</div>'
+    +(depart!==0?'<div class="card"><div class="card-title">Progression globale</div><div style="text-align:center;padding:16px 0"><div style="font-size:36px;font-weight:500;color:'+(growthPct>=0?'#0F6E56':'#A32D2D')+'">'+(growthPct>=0?'+':'')+growthPct+'%</div><div style="font-size:13px;color:#888780">'+fmt(depart)+' → '+fmt(actuel)+'</div></div></div>':'')
+    +(objectifs.length>0?'<div class="card"><div class="card-title">Progression objectifs</div><div style="text-align:center;padding:16px 0"><div style="font-size:36px;font-weight:500;color:'+(pctObjectifs>=50?'#0F6E56':'#BA7517')+'">'+pctObjectifs+'%</div><div style="font-size:13px;color:#888780">'+fmt(financeObjectifs)+' sur '+fmt(totalObjectifs)+'</div></div><div class="progress-bg" style="height:12px"><div class="progress-bar" style="background:#1D9E75;width:'+pctObjectifs+'%"></div></div></div>':'')
+    +(scenarioActif.length>0?'<div class="card"><div class="card-title">Objectifs d\'épargne à atteindre</div><div class="grid4"><div class="metric"><div class="lbl">Par mois</div><div class="val" style="color:#185FA5">'+fmt(requisMensuel)+'</div></div><div class="metric"><div class="lbl">Trimestre</div><div class="val" style="color:#185FA5">'+fmt(requisMensuel*3)+'</div></div><div class="metric"><div class="lbl">Semestre</div><div class="val" style="color:#185FA5">'+fmt(requisMensuel*6)+'</div></div><div class="metric"><div class="lbl">Annuel</div><div class="val" style="color:#185FA5">'+fmt(requisMensuel*12)+'</div></div></div></div>':'');
+  
+  destroyChart('patrimoine');
+  charts['patrimoine']=new Chart(document.getElementById('cPatrimoine'),{
+    type:'line',
+    data:{labels:snapshots.map(s=>s.date),datasets:[{data:snapshots.map(s=>s.net),borderColor:'#D85A30',borderWidth:2,pointRadius:4,pointBackgroundColor:'#D85A30',pointBorderWidth:0,tension:0,fill:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt(ctx.parsed.y)}}},scales:{x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},maxRotation:45,minRotation:45,color:'#5F5E5A'}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>Math.round(v/1000)+'k €',font:{size:11},color:'#5F5E5A'},beginAtZero:true}}}
+  });
+}
+
+function renderOr(){
+  const orTotal=calcOrTotal();
+  let rows='';
+  Object.entries(pieces).forEach(([k,p])=>{
+    const val=p.grammes*(coursOr[p.type]||0);
+    const plusmoins=val-(p.prixAchat||0);
+    rows+='<div class="table-row" style="grid-template-columns:1.8fr 0.7fr 0.7fr 1fr 1fr 0.4fr">'
+      +'<input class="inline-edit" value="'+p.nom+'" onchange="updatePiece(\''+k+'\',\'nom\',this.value)">'
+      +'<input class="inline-edit" type="number" step="0.1" value="'+p.grammes+'" onchange="updatePiece(\''+k+'\',\'grammes\',parseFloat(this.value))">'
+      +'<select class="inline-edit" onchange="updatePiece(\''+k+'\',\'type\',this.value)">'
+      +'<option value="24c"'+(p.type==='24c'?' selected':'')+'>24c</option>'
+      +'<option value="22c"'+(p.type==='22c'?' selected':'')+'>22c</option>'
+      +'<option value="21c"'+(p.type==='21c'?' selected':'')+'>21c</option>'
+      +'<option value="18c"'+(p.type==='18c'?' selected':'')+'>18c</option>'
+      +'</select>'
+      +'<span style="padding:0 8px">'+fmt(val)+'</span>'
+      +'<span style="padding:0 8px;color:'+(plusmoins>=0?'#0F6E56':'#A32D2D')+'">'+(plusmoins>=0?'+':'')+fmt(plusmoins)+'</span>'
+      +'<span class="delete-icon" onclick="removePiece(\''+k+'\')">×</span>'
+      +'</div>';
+  });
+  document.getElementById('tab-or').innerHTML='<div class="card">'
+    +'<div class="card-title">Cours actuel de l\'or</div>'
+    +'<div class="grid4">'
+    +'<div class="metric"><div class="lbl">24 carats</div><div class="val">'+coursOr["24c"]+'€</div><div class="hint">/g</div></div>'
+    +'<div class="metric"><div class="lbl">22 carats</div><div class="val">'+coursOr["22c"]+'€</div><div class="hint">/g</div></div>'
+    +'<div class="metric"><div class="lbl">21 carats</div><div class="val">'+coursOr["21c"]+'€</div><div class="hint">/g</div></div>'
+    +'<div class="metric"><div class="lbl">18 carats</div><div class="val">'+coursOr["18c"]+'€</div><div class="hint">/g</div></div>'
+    +'</div>'
+    +'<details><summary>Mettre à jour les cours (source: gold.fr)</summary>'
+    +'<div class="add-form"><div class="form-grid">'
+    +'<div class="form-field"><label>24c €/g</label><input type="number" step="0.01" id="c24" value="'+coursOr["24c"]+'"></div>'
+    +'<div class="form-field"><label>22c €/g</label><input type="number" step="0.01" id="c22" value="'+coursOr["22c"]+'"></div>'
+    +'<div class="form-field"><label>21c €/g</label><input type="number" step="0.01" id="c21" value="'+coursOr["21c"]+'"></div>'
+    +'<div class="form-field"><label>18c €/g</label><input type="number" step="0.01" id="c18" value="'+coursOr["18c"]+'"></div>'
+    +'<div class="form-field"><label>Date</label><input type="date" id="cdate" value="'+coursOr.date+'"></div>'
+    +'</div><button class="btn" onclick="updateCours()">Mettre à jour</button></div>'
+    +'</details>'
+    +'</div>'
+    +'<div class="card"><div class="card-title">Mes pièces d\'or — Total : '+fmt(orTotal)+'</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:10px">Clique sur n\'importe quel champ pour modifier. Supprime l\'exemple avec le × et ajoute tes vraies pièces.</p>'
+    +'<div class="table-head" style="grid-template-columns:1.8fr 0.7fr 0.7fr 1fr 1fr 0.4fr">'
+    +'<span>Nom</span><span>Grammes</span><span>Carats</span><span>Valeur</span><span>+/-</span><span></span>'
+    +'</div>'+rows
+    +'<details><summary>+ Ajouter une pièce</summary>'
+    +'<div class="add-form"><div class="form-grid">'
+    +'<div class="form-field"><label>Nom</label><input type="text" id="pNom" placeholder="ex: Napoléon 20F"></div>'
+    +'<div class="form-field"><label>Grammes</label><input type="number" step="0.1" id="pGr"></div>'
+    +'<div class="form-field"><label>Carats</label><select id="pType"><option value="24c">24c</option><option value="22c" selected>22c</option><option value="21c">21c</option><option value="18c">18c</option></select></div>'
+    +'<div class="form-field"><label>Prix achat €</label><input type="number" id="pPrix"></div>'
+    +'<div class="form-field"><label>Date achat</label><input type="date" id="pDate"></div>'
+    +'</div><button class="btn btn-success" onclick="addPiece()">Ajouter</button></div>'
+    +'</details></div>';
+}
+
+function updatePiece(k,field,val){if(!pieces[k])return;pieces[k][field]=val;saveAll();renderMetrics();if(field==='nom'||field==='grammes'||field==='type')renderOr()}
+function updateCours(){coursOr={"24c":parseFloat(document.getElementById('c24').value)||0,"22c":parseFloat(document.getElementById('c22').value)||0,"21c":parseFloat(document.getElementById('c21').value)||0,"18c":parseFloat(document.getElementById('c18').value)||0,date:document.getElementById('cdate').value};saveAll();renderMetrics();renderOr()}
+function addPiece(){const nom=document.getElementById('pNom').value;const gr=parseFloat(document.getElementById('pGr').value);if(!nom||!gr){alert('Nom et grammes requis');return}pieces['p'+Date.now()]={nom,grammes:gr,type:document.getElementById('pType').value,prixAchat:parseFloat(document.getElementById('pPrix').value)||0,dateAchat:document.getElementById('pDate').value};saveAll();renderMetrics();renderOr()}
+function removePiece(k){if(!confirm('Supprimer cette pièce ?'))return;delete pieces[k];saveAll();renderMetrics();renderOr()}
+
+function renderDepenses(){
+  const mois=Object.keys(depenses).sort();
+  const c=calculs();
+  const itemsActifs=objectifs.filter(o=>scenarioActif.includes(o.id));
+  
+  let tableauRows='';
+  itemsActifs.forEach(o=>{
+    const m=monthsUntil(o.deadline);
+    const restant=Math.max(0,o.cible-o.finance);
+    const parMois=restant/Math.max(1,m);
+    tableauRows+='<div class="table-row" style="grid-template-columns:2fr 1fr 0.8fr 1fr 1fr">'
+      +'<span style="font-weight:500"><span style="display:inline-block;width:10px;height:10px;background:'+o.couleur+';border-radius:50%;margin-right:8px"></span>'+o.nom+'</span>'
+      +'<span>'+fmt(restant)+'</span>'
+      +'<span>'+m+' mois</span>'
+      +'<span style="color:#185FA5;font-weight:500">'+fmt(parMois)+'/mois</span>'
+      +'<span style="color:#888780;font-size:12px">'+formatDeadline(o.deadline)+'</span>'
+      +'</div>';
+  });
+  const totalParMois=itemsActifs.reduce((s,o)=>s+Math.max(0,o.cible-o.finance)/Math.max(1,monthsUntil(o.deadline)),0);
+  const deficit=Math.max(0,totalParMois-c.epargneReelle);
+  
+  let monthRows='';
+  if(mois.length>0){
+    const sortedMois=mois.slice().reverse();
+    sortedMois.forEach(m=>{
+      const d=depenses[m];
+      const ep=d.revenus-d.depenses;
+      monthRows+='<div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr 0.4fr">'
+        +'<span style="font-weight:500">'+formatDeadline(m)+'</span>'
+        +'<span style="color:#0F6E56">+'+fmt(d.revenus)+'</span>'
+        +'<span style="color:#A32D2D">-'+fmt(d.depenses)+'</span>'
+        +'<span style="font-weight:500;color:'+(ep>=0?'#0F6E56':'#A32D2D')+'">'+(ep>=0?'+':'')+fmt(ep)+'</span>'
+        +'<span class="delete-icon" onclick="removeDepense(\''+m+'\')">×</span>'
+        +'</div>';
+    });
+  }
+  
+  document.getElementById('tab-depenses').innerHTML=(itemsActifs.length>0?'<div class="card">'
+    +'<div class="card-title">Combien mettre de côté par objectif</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:12px">Basé sur les objectifs cochés dans <strong>Scénarios</strong></p>'
+    +'<div class="table-head" style="grid-template-columns:2fr 1fr 0.8fr 1fr 1fr"><span>Objectif</span><span>Reste</span><span>Durée</span><span>Par mois</span><span>Échéance</span></div>'
+    +tableauRows
+    +'<div class="row" style="font-weight:500;padding-top:12px;border-top:2px solid rgba(0,0,0,0.08);margin-top:6px"><span>Total à mettre/mois</span><strong style="color:'+(deficit>0?'#A32D2D':'#0F6E56')+'">'+fmt(totalParMois)+'/mois</strong></div>'
+    +(deficit>0?'<div class="alert warn" style="margin-top:10px"><strong>Déficit : '+fmt(deficit)+'/mois</strong> par rapport à ton épargne mensuelle actuelle ('+fmt(c.epargneReelle)+'/mois). Réduis les dépenses ou augmente l\'épargne déclarée dans Aperçu.</div>':'<div class="alert ok" style="margin-top:10px"><strong>Trajectoire OK</strong> · Marge : +'+fmt(c.epargneReelle-totalParMois)+'/mois</div>')
+    +'</div>':'<div class="card"><div class="empty-state"><h3>Pas encore d\'objectif sélectionné</h3><p>Crée des objectifs dans <strong>Objectifs</strong>, coche-les dans <strong>Scénarios</strong>, et reviens ici pour voir combien mettre de côté chaque mois.</p></div></div>')
+    +'<div class="card">'
+    +'<div class="card-title">Suivi revenus / dépenses par mois</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:12px">Optionnel — Ajoute chaque mois tes totaux pour suivre ton cash-flow</p>'
+    +'<details open><summary style="font-size:13px;color:#2C2C2A">+ Ajouter un mois</summary>'
+    +'<div class="add-form"><div class="form-grid">'
+    +'<div class="form-field"><label>Mois</label><input type="month" id="mMois" value="'+new Date().toISOString().substring(0,7)+'"></div>'
+    +'<div class="form-field"><label>Revenus €</label><input type="number" id="mRev"></div>'
+    +'<div class="form-field"><label>Dépenses €</label><input type="number" id="mDep"></div>'
+    +'</div><button class="btn btn-success" onclick="addDepense()">Enregistrer</button></div>'
+    +'</details>'
+    +(mois.length>0?'<div class="table-head" style="grid-template-columns:1fr 1fr 1fr 1fr 0.4fr;margin-top:14px"><span>Mois</span><span>Revenus</span><span>Dépenses</span><span>Épargne</span><span></span></div>'+monthRows:'<p style="color:#888780;padding:20px 0;text-align:center;font-size:13px">Aucun mois enregistré pour l\'instant</p>')
+    +'</div>';
+}
+
+function addDepense(){
+  const m=document.getElementById('mMois').value;
+  const r=parseFloat(document.getElementById('mRev').value)||0;
+  const d=parseFloat(document.getElementById('mDep').value)||0;
+  if(!m){alert('Mois requis');return}
+  depenses[m]={revenus:r,depenses:d};
+  saveAll();renderDepenses();
+}
+function removeDepense(m){if(!confirm('Supprimer '+m+' ?'))return;delete depenses[m];saveAll();renderDepenses()}
+
+function renderObjectifs(){
+  let rows='';
+  if(objectifs.length===0){
+    rows='<div class="empty-state"><h3>Aucun objectif pour l\'instant</h3><p>Crée tes premiers objectifs d\'épargne avec le formulaire ci-dessous.<br/>Exemples : voiture, voyage, acompte appartement, mariage...</p></div>';
+  }else{
+    objectifs.sort((a,b)=>a.priorite-b.priorite).forEach(o=>{
+      const pct=Math.min(100,Math.round(o.finance/o.cible*100));
+      rows+='<div class="card">'
+        +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:10px">'
+        +'<div style="flex:1">'
+        +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+        +'<span class="badge" style="background:'+o.couleur+';color:#fff">#'+o.priorite+'</span>'
+        +(o.critique?'<span class="badge danger">Prioritaire</span>':'')
+        +'<input class="inline-edit" style="font-weight:500;font-size:15px;flex:1;min-width:180px" value="'+o.nom+'" onchange="updateObj(\''+o.id+'\',\'nom\',this.value)">'
+        +'</div>'
+        +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
+        +'<input type="month" class="inline-edit" style="width:130px;font-size:11px" value="'+o.deadline+'" onchange="updateObj(\''+o.id+'\',\'deadline\',this.value)">'
+        +'<input class="inline-edit" style="flex:1;min-width:160px;font-size:11px" value="'+(o.note||'')+'" onchange="updateObj(\''+o.id+'\',\'note\',this.value)" placeholder="Note">'
+        +'</div></div>'
+        +'<div style="text-align:right"><div style="font-size:15px;font-weight:500">'+fmt(o.finance)+' / '+fmt(o.cible)+'</div><div style="font-size:11px;color:#888780">'+pct+'% financé</div></div>'
+        +'</div>'
+        +'<div class="progress-bg"><div class="progress-bar" style="background:'+o.couleur+';width:'+pct+'%"></div></div>'
+        +'<div class="obj-actions">'
+        +'<input type="number" id="inp-'+o.id+'" placeholder="Montant €">'
+        +'<button class="btn btn-small btn-success" onclick="addFinance(\''+o.id+'\',1)">+ Ajouter</button>'
+        +'<button class="btn btn-small btn-warn" onclick="addFinance(\''+o.id+'\',-1)">− Retirer</button>'
+        +'<input type="number" id="cible-'+o.id+'" value="'+o.cible+'" style="width:100px">'
+        +'<button class="btn btn-small btn-ghost" onclick="updateCible(\''+o.id+'\')">Ajuster cible</button>'
+        +'<label style="font-size:12px;color:#888780;display:flex;align-items:center;gap:4px;margin-left:8px"><input type="checkbox"'+(o.critique?' checked':'')+' onchange="toggleCritique(\''+o.id+'\')" style="accent-color:#D4537E"> Prioritaire</label>'
+        +'<button class="btn btn-small btn-danger" onclick="removeObj(\''+o.id+'\')" style="margin-left:auto">Supprimer</button>'
+        +'</div></div>';
+    });
+  }
+  document.getElementById('tab-objectifs').innerHTML='<div class="card" style="background:#E6F1FB;border-color:#85B7EB">'
+    +'<h3 style="font-size:15px;font-weight:500;color:#0C447C;margin-bottom:8px">Comment ça marche</h3>'
+    +'<p style="font-size:13px;color:#0C447C;line-height:1.7">'
+    +'<strong>1. Tu crées un objectif</strong> (ex: voiture, voyage, acompte...) avec un montant cible et une date limite.<br/>'
+    +'<strong>2. Chaque mois</strong>, quand tu mets de l\'argent de côté pour cet objectif (idéalement sur un livret ou compte séparé), clique <strong>"+ Ajouter"</strong> pour le déclarer ici.<br/>'
+    +'<strong>3. Les % affichés</strong> = argent réellement mis de côté vs l\'objectif. Au départ 0% c\'est normal.'
+    +'</p></div>'
+    +rows
+    +'<div class="card"><div class="card-title">+ Ajouter un objectif</div>'
+    +'<div class="form-grid">'
+    +'<div class="form-field"><label>Nom</label><input type="text" id="oNom" placeholder="ex: Voyage Japon"></div>'
+    +'<div class="form-field"><label>Cible €</label><input type="number" id="oCible" placeholder="3000"></div>'
+    +'<div class="form-field"><label>Déjà de côté €</label><input type="number" id="oFin" value="0"></div>'
+    +'<div class="form-field"><label>Deadline</label><input type="month" id="oDead"></div>'
+    +'<div class="form-field"><label>Couleur</label><input type="color" id="oCouleur" value="#378ADD" style="height:32px;padding:2px"></div>'
+    +'<div class="form-field"><label>Note (optionnel)</label><input type="text" id="oNote"></div>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px;align-items:center">'
+    +'<label style="font-size:13px;color:#888780;display:flex;align-items:center;gap:4px"><input type="checkbox" id="oCritique" style="accent-color:#D4537E"> Prioritaire</label>'
+    +'<button class="btn btn-success" onclick="addObj()">Créer l\'objectif</button>'
+    +'</div></div>';
+}
+
+function updateObj(id,field,val){objectifs=objectifs.map(o=>o.id===id?{...o,[field]:val}:o);saveAll()}
+function addFinance(id,sign){const v=parseFloat(document.getElementById('inp-'+id).value);if(!v||v<=0)return;objectifs=objectifs.map(o=>o.id===id?{...o,finance:Math.max(0,o.finance+sign*v)}:o);saveAll();renderObjectifs();renderMetrics();document.getElementById('inp-'+id).value=''}
+function updateCible(id){const v=parseFloat(document.getElementById('cible-'+id).value);if(!v||v<=0)return;objectifs=objectifs.map(o=>o.id===id?{...o,cible:v}:o);saveAll();renderObjectifs()}
+function toggleCritique(id){objectifs=objectifs.map(o=>o.id===id?{...o,critique:!o.critique}:o);saveAll();renderObjectifs();renderMetrics()}
+function removeObj(id){if(!confirm('Supprimer cet objectif ?'))return;objectifs=objectifs.filter(o=>o.id!==id);scenarioActif=scenarioActif.filter(x=>x!==id);saveAll();renderObjectifs();renderMetrics()}
+function addObj(){const nom=document.getElementById('oNom').value;const cible=parseFloat(document.getElementById('oCible').value);if(!nom||!cible){alert('Nom et cible requis');return}const maxP=objectifs.reduce((m,o)=>Math.max(m,o.priorite),0);objectifs.push({id:'obj'+Date.now(),nom,cible,finance:parseFloat(document.getElementById('oFin').value)||0,deadline:document.getElementById('oDead').value||'',couleur:document.getElementById('oCouleur').value,note:document.getElementById('oNote').value||'',priorite:maxP+1,critique:document.getElementById('oCritique').checked});saveAll();renderObjectifs();renderMetrics()}
+
+function renderScenarios(){
+  const c=calculs();
+  if(objectifs.length===0){
+    document.getElementById('tab-scenarios').innerHTML='<div class="card"><div class="empty-state"><h3>Aucun objectif créé</h3><p>Va dans <strong>Objectifs</strong> pour créer tes objectifs d\'abord. Ensuite tu pourras choisir lesquels poursuivre dans cet onglet.</p></div></div>';
+    return;
+  }
+  const checkboxes=objectifs.sort((a,b)=>a.priorite-b.priorite).map(o=>{
+    const checked=scenarioActif.includes(o.id);
+    const restant=o.cible-o.finance;
+    return'<label class="checkbox-item'+(checked?' checked':'')+'">'
+      +'<input type="checkbox"'+(checked?' checked':'')+' onchange="toggleScenario(\''+o.id+'\')">'
+      +'<div style="flex:1"><div style="font-weight:500">'+o.nom+'</div><div style="font-size:11px;color:#888780">Reste : '+fmt(restant)+' · '+formatDeadline(o.deadline)+'</div></div>'
+      +'</label>';
+  }).join('');
+  
+  const itemsActifs=objectifs.filter(o=>scenarioActif.includes(o.id));
+  const totalActif=itemsActifs.reduce((s,o)=>s+Math.max(0,o.cible-o.finance),0);
+  const gapActif=Math.max(0,totalActif-c.cashMobilisable);
+  const maxMois=itemsActifs.length?Math.max(...itemsActifs.map(o=>monthsUntil(o.deadline))):6;
+  const totalParMois=itemsActifs.reduce((s,o)=>s+Math.max(0,o.cible-o.finance)/Math.max(1,monthsUntil(o.deadline)),0);
+  
+  let calendarRows='';
+  if(itemsActifs.length>0){
+    const startDate=new Date();
+    for(let i=0;i<maxMois;i++){
+      const monthYear=new Date(startDate.getFullYear(),startDate.getMonth()+i,1);
+      const moisNoms=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
+      const moisStr=moisNoms[monthYear.getMonth()]+' '+monthYear.getFullYear();
+      let totalMois=0;
+      const contribs=[];
+      itemsActifs.forEach(o=>{
+        if(!o.deadline||!o.deadline.includes('-'))return;
+        const deadlineDate=new Date(o.deadline+'-01');
+        if(monthYear<=deadlineDate){
+          const mm=monthsUntil(o.deadline);
+          const restant=Math.max(0,o.cible-o.finance);
+          const parMois=restant/Math.max(1,mm);
+          totalMois+=parMois;
+          contribs.push({nom:o.nom,val:parMois,couleur:o.couleur});
+        }
+      });
+      const pills=contribs.map(cb=>'<span class="badge" style="background:'+cb.couleur+'15;color:'+cb.couleur+';margin-right:4px">'+cb.nom.slice(0,12)+' '+fmt(cb.val)+'</span>').join('');
+      calendarRows+='<div class="table-row" style="grid-template-columns:1fr 1fr 3fr">'
+        +'<span style="font-weight:500">'+moisStr+'</span>'
+        +'<span style="color:#185FA5;font-weight:500">'+fmt(totalMois)+'</span>'
+        +'<span style="font-size:11px">'+(pills||'<span style="color:#888780">—</span>')+'</span>'
+        +'</div>';
+    }
+  }
+  
+  document.getElementById('tab-scenarios').innerHTML='<div class="card">'
+    +'<div class="card-title">Composer ton scénario</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:10px">Coche les objectifs que tu veux poursuivre activement. Les calculs se mettent à jour partout.</p>'
+    +checkboxes
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="gap-explain"><strong>Gap</strong> = ce qu\'il te manque aujourd\'hui pour payer les objectifs cochés. <em>Besoin total</em> ('+fmt(totalActif)+') <strong>−</strong> <em>Cash disponible</em> ('+fmt(c.cashMobilisable)+') <strong>=</strong> '+fmt(gapActif)+'</div>'
+    +'<div class="card-title">Plan global</div>'
+    +(totalParMois>0?'<div class="alert '+(c.epargneReelle>=totalParMois?'info':'warn')+'"><strong>À mettre de côté :</strong> '+fmt(totalParMois)+'/mois sur un compte épargne dédié.</div>':'')
+    +'<div class="row"><span style="color:#888780">Besoin total</span><strong>'+fmt(totalActif)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Cash disponible</span><strong>'+fmt(c.cashMobilisable)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Gap</span><strong style="color:'+(gapActif>0?'#A32D2D':'#0F6E56')+'">'+fmt(gapActif)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Total/mois</span><strong style="color:#185FA5">'+fmt(totalParMois)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Épargne mensuelle</span><strong style="color:#0F6E56">'+fmt(c.epargneReelle)+'</strong></div>'
+    +'<div class="row"><span style="color:#888780">Marge</span><strong style="color:'+(c.epargneReelle>=totalParMois?'#0F6E56':'#A32D2D')+'">'+(c.epargneReelle>=totalParMois?'+':'')+fmt(c.epargneReelle-totalParMois)+'/mois</strong></div>'
+    +'</div>'
+    +(itemsActifs.length>0?'<div class="card"><div class="card-title">Calendrier mois par mois</div><p style="font-size:12px;color:#888780;margin-bottom:12px">Répartition suggérée en fonction des deadlines.</p><div class="table-head" style="grid-template-columns:1fr 1fr 3fr"><span>Mois</span><span>Total</span><span>Par objectif</span></div>'+calendarRows+'</div>':'');
+}
+
+function toggleScenario(id){if(scenarioActif.includes(id)){scenarioActif=scenarioActif.filter(x=>x!==id)}else{scenarioActif=[...scenarioActif,id]}saveAll();renderScenarios();renderMetrics()}
+
+function renderDettes(){
+  const dActifs=dettes.filter(d=>d.statut==='actif').reduce((s,d)=>s+d.montant,0);
+  const dAnciens=dettes.filter(d=>d.statut==='ancien').reduce((s,d)=>s+d.montant,0);
+  let rows='';
+  if(dettes.length===0){
+    rows='<div class="empty-state"><h3>Aucune dette enregistrée</h3><p>Si quelqu\'un te doit de l\'argent, ajoute-le ci-dessous pour ne pas oublier.</p></div>';
+  }else{
+    rows=dettes.map(d=>'<div class="table-row" style="grid-template-columns:1.5fr 0.8fr 0.9fr 0.9fr 1.5fr 0.4fr">'
+      +'<input class="inline-edit" value="'+d.nom+'" onchange="updateDette('+d.id+',\'nom\',this.value)">'
+      +'<input class="inline-edit" type="number" value="'+d.montant+'" onchange="updateDette('+d.id+',\'montant\',parseFloat(this.value)||0)">'
+      +'<input class="inline-edit" value="'+d.depuis+'" onchange="updateDette('+d.id+',\'depuis\',this.value)">'
+      +'<select class="inline-edit" onchange="updateDette('+d.id+',\'statut\',this.value)">'
+      +'<option value="actif"'+(d.statut==='actif'?' selected':'')+'>Récent</option>'
+      +'<option value="ancien"'+(d.statut==='ancien'?' selected':'')+'>Ancien</option>'
+      +'</select>'
+      +'<input class="inline-edit" value="'+(d.note||'')+'" onchange="updateDette('+d.id+',\'note\',this.value)" placeholder="Note">'
+      +'<span class="delete-icon" onclick="removeDette('+d.id+')">×</span>'
+      +'</div>').join('');
+  }
+  document.getElementById('tab-dettes').innerHTML='<div class="card">'
+    +'<div class="card-title">Dettes récupérables</div>'
+    +'<p style="font-size:12px;color:#888780;margin-bottom:10px">Personnes qui te doivent de l\'argent. Clique sur chaque champ pour modifier.</p>'
+    +(dettes.length>0?'<div class="table-head" style="grid-template-columns:1.5fr 0.8fr 0.9fr 0.9fr 1.5fr 0.4fr"><span>Personne</span><span>Montant</span><span>Depuis</span><span>Statut</span><span>Note</span><span></span></div>':'')
+    +rows
+    +'<details><summary>+ Ajouter une dette</summary>'
+    +'<div class="add-form"><div class="form-grid">'
+    +'<div class="form-field"><label>Personne</label><input type="text" id="dNom"></div>'
+    +'<div class="form-field"><label>Montant €</label><input type="number" id="dMontant"></div>'
+    +'<div class="form-field"><label>Depuis</label><input type="text" id="dDepuis" placeholder="2026-04"></div>'
+    +'<div class="form-field"><label>Statut</label><select id="dStatut"><option value="actif">Récent</option><option value="ancien">Ancien</option></select></div>'
+    +'<div class="form-field" style="grid-column:span 2"><label>Note</label><input type="text" id="dNote"></div>'
+    +'</div><button class="btn btn-success" onclick="addDette()">Ajouter</button></div>'
+    +'</details>'
+    +(dettes.length>0?'<div style="margin-top:14px;padding-top:12px;border-top:0.5px solid rgba(0,0,0,0.1)"><div class="row"><span>Récentes (fiables)</span><strong style="color:#0F6E56">'+fmt(dActifs)+'</strong></div><div class="row"><span>Anciennes (incertaines)</span><strong style="color:#A32D2D">'+fmt(dAnciens)+'</strong></div><div class="row" style="font-weight:500"><span>Total</span><strong>'+fmt(dActifs+dAnciens)+'</strong></div></div>':'')
+    +'</div>';
+}
+
+function updateDette(id,field,val){dettes=dettes.map(d=>d.id===id?{...d,[field]:val}:d);saveAll();renderMetrics()}
+function addDette(){const nom=document.getElementById('dNom').value;const m=parseFloat(document.getElementById('dMontant').value);if(!nom||!m){alert('Nom et montant requis');return}dettes.push({id:Date.now(),nom,montant:m,depuis:document.getElementById('dDepuis').value,statut:document.getElementById('dStatut').value,note:document.getElementById('dNote').value});saveAll();renderDettes();renderMetrics()}
+function removeDette(id){if(!confirm('Supprimer ?'))return;dettes=dettes.filter(d=>d.id!==id);saveAll();renderDettes();renderMetrics()}
+
+function renderDetail(){
+  const s=snapshots[snapshots.length-1];
+  document.getElementById('tab-detail').innerHTML='<div class="card" style="background:#E6F1FB;border-color:#85B7EB">'
+    +'<h3 style="font-size:15px;font-weight:500;color:#0C447C;margin-bottom:8px">Ajouter un relevé mensuel</h3>'
+    +'<p style="font-size:13px;color:#0C447C;line-height:1.7">Chaque mois (ou quand tu veux), prends un instantané de tes comptes : combien sur tes comptes courants, ton livret, combien de crédit il te reste. Au fil du temps, ça dessine ta courbe de patrimoine.</p>'
+    +'</div>'
+    +'<div class="card"><div class="card-title">Nouveau relevé</div>'
+    +'<div class="add-form"><div class="form-grid">'
+    +'<div class="form-field"><label>Date</label><input type="date" id="sDate" value="'+new Date().toISOString().split('T')[0]+'"></div>'
+    +'<div class="form-field"><label>Comptes courants</label><input type="number" id="sLiquide" placeholder="ex: 2500"></div>'
+    +'<div class="form-field"><label>Livret A / épargne</label><input type="number" id="sLivretA" value="'+s.livretA+'"></div>'
+    +'<div class="form-field"><label>Or (valeur)</label><input type="number" id="sOr" value="'+Math.round(calcOrTotal())+'"></div>'
+    +'<div class="form-field"><label>Dettes récupérables</label><input type="number" id="sDettes"></div>'
+    +'<div class="form-field"><label>Crédit restant</label><input type="number" id="sCredit" value="'+s.credit+'"></div>'
+    +'</div><button class="btn btn-success" onclick="addSnapshot()">Enregistrer</button></div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+    +'<div class="card-title" style="margin-bottom:0">Historique ('+snapshots.length+' relevé(s))</div>'
+    +'<button class="btn btn-ghost btn-small" onclick="toggleHistory()">'+(showHistory?'▼ Masquer':'▶ Afficher')+'</button>'
+    +'</div>'
+    +(showHistory?'<div class="table-head" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 0.4fr"><span>Date</span><span>Liquide</span><span>Livret A</span><span>Or</span><span>Crédit</span><span>Net</span><span></span></div>'
+    +snapshots.slice().reverse().map(sn=>'<div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 0.4fr"><span style="color:#888780;font-size:12px">'+sn.date+'</span><span>'+fmt(sn.liquide)+'</span><span>'+fmt(sn.livretA)+'</span><span style="color:#854F0B">'+fmt(sn.or)+'</span><span style="color:#A32D2D">-'+fmt(sn.credit)+'</span><span style="font-weight:500">'+fmt(sn.net)+'</span><span class="delete-icon" onclick="removeSnapshot('+sn.id+')">×</span></div>').join(''):'<p style="color:#888780;padding:8px 0;font-size:12px">Cliquer pour afficher</p>')
+    +'</div>';
+}
+
+function toggleHistory(){showHistory=!showHistory;saveAll();renderDetail()}
+function addSnapshot(){const date=document.getElementById('sDate').value;const liquide=parseFloat(document.getElementById('sLiquide').value)||0;const livretA=parseFloat(document.getElementById('sLivretA').value)||0;const or=parseFloat(document.getElementById('sOr').value)||0;let dettesVal=parseFloat(document.getElementById('sDettes').value);if(isNaN(dettesVal))dettesVal=dettes.reduce((s,d)=>s+d.montant,0);const credit=parseFloat(document.getElementById('sCredit').value)||0;if(!date){alert('Date requise');return}const net=liquide+livretA+or+dettesVal-credit;snapshots=[...snapshots,{id:Date.now(),date,liquide,livretA,or,dettes:dettesVal,credit,net}].sort((a,b)=>a.date.localeCompare(b.date));saveAll();renderMetrics();renderDetail()}
+function removeSnapshot(id){if(!confirm('Supprimer ?'))return;if(snapshots.length<=1){alert('Impossible de tout supprimer, garde au moins un relevé');return}snapshots=snapshots.filter(s=>s.id!==id);saveAll();renderMetrics();renderDetail()}
+
+function renderSync(){
+  const lastExport=localStorage.getItem('abed-lastexport');
+  const lastImport=localStorage.getItem('abed-lastimport');
+  document.getElementById('tab-sync').innerHTML='<div class="card" style="background:linear-gradient(135deg,#E6F1FB,#F0F7FF);border-color:#85B7EB">'
+    +'<h2 style="font-size:17px;font-weight:500;color:#0C447C;margin-bottom:6px">🔄 Synchronisation Mac et iPhone</h2>'
+    +'<p style="font-size:13px;color:#0C447C;line-height:1.7">Tes données sont sauvegardées <strong>séparément sur chaque appareil</strong>. Pour voir les mêmes données partout, tu dois exporter depuis un appareil et importer sur l\'autre. <strong>Temps : 30 secondes.</strong></p>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="card-title">💻 vers 📱 (cas le plus fréquent)</div>'
+    +'<div style="background:#F5F5F0;border-radius:8px;padding:14px;font-size:13px;line-height:1.9">'
+    +'<strong>Sur Mac :</strong><br/>1. Clique le bouton vert <strong>Exporter</strong> ci-dessous<br/>2. Un fichier JSON se télécharge<br/>3. Envoie-le via <strong>AirDrop</strong> ou dépose-le sur <strong>iCloud Drive</strong><br/><br/>'
+    +'<strong>Sur iPhone :</strong><br/>4. Ouvre ton dashboard dans Safari<br/>5. Va dans l\'onglet <strong>🔄 Sync</strong><br/>6. Appuie sur <strong>Importer</strong> puis sélectionne le fichier JSON<br/>7. Tes données apparaissent'
+    +'</div></div>'
+    +'<div class="card">'
+    +'<div class="card-title">💾 Actions</div>'
+    +'<p style="font-size:13px;color:#5F5E5A;margin-bottom:14px;line-height:1.6">Fais une sauvegarde une fois par mois après ta mise à jour.</p>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
+    +'<button class="btn btn-success" onclick="exportDataSync()" style="font-size:14px;padding:10px 20px">⬇ Exporter mes données</button>'
+    +'<button class="btn" onclick="document.getElementById(\'importInputSync\').click()" style="font-size:14px;padding:10px 20px;background:#185FA5">⬆ Importer des données</button>'
+    +'<input type="file" id="importInputSync" accept=".json" style="display:none" onchange="importDataSync(this)">'
+    +'</div>'
+    +'<div style="margin-top:14px;font-size:12px;color:#888780;line-height:1.7">'
+    +(lastExport?'✅ Dernier export : <strong>'+new Date(lastExport).toLocaleString('fr-FR')+'</strong>':'⚠️ Aucun export effectué sur cet appareil')+'<br/>'
+    +(lastImport?'✅ Dernier import : <strong>'+new Date(lastImport).toLocaleString('fr-FR')+'</strong>':'ℹ️ Aucun import effectué sur cet appareil')
+    +'</div></div>'
+    +'<div class="card" style="background:#FAEEDA;border-color:#EF9F27">'
+    +'<div class="card-title" style="color:#854F0B">⚠️ Règle importante</div>'
+    +'<p style="font-size:13px;color:#854F0B;line-height:1.7">L\'import <strong>remplace toutes les données</strong> de l\'appareil. <strong>Bonne pratique :</strong> utilise toujours <strong>un appareil comme principal</strong> (ex: Mac). L\'autre en lecture seule. Pas de conflit.</p>'
+    +'</div>';
+}
+
+function exportDataSync(){
+  const data={snapshots,objectifs,dettes,pieces,coursOr,scenarioActif,showHistory,depenses,epargneMensuelle,exportDate:new Date().toISOString(),user:'Abed'};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='finances-abed-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  localStorage.setItem('abed-lastexport',new Date().toISOString());
+  renderSync();
+}
+
+function importDataSync(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!confirm('Cela remplacera TOUTES tes données actuelles sur cet appareil. Continuer ?'))return;
+      if(d.snapshots)snapshots=d.snapshots;
+      if(d.objectifs)objectifs=d.objectifs;
+      if(d.dettes)dettes=d.dettes;
+      if(d.pieces)pieces=d.pieces;
+      if(d.coursOr)coursOr=d.coursOr;
+      if(d.scenarioActif)scenarioActif=d.scenarioActif;
+      if(d.depenses)depenses=d.depenses;
+      if(d.epargneMensuelle!==undefined)epargneMensuelle=d.epargneMensuelle;
+      saveAll();
+      localStorage.setItem('abed-lastimport',new Date().toISOString());
+      renderMetrics();renderSync();
+      alert('Données importées avec succès');
+    }catch(err){alert('Erreur : fichier invalide')}
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+renderMetrics();
+renderApercu();
+</script>
+</body>
+</html>
